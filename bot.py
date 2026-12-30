@@ -9,6 +9,7 @@ import jdatetime
 from database import ensure_user, get_conn, init_db
 from telegram import (
     BotCommand,
+    BotCommandScopeChat,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     ReplyKeyboardMarkup,
@@ -494,7 +495,6 @@ TEXTS = {
 
 # ================= توابع کمکی تاریخ، زبان و دیتابیس =================
 def get_today_str():
-    # ساعت دقیق به وقت ایران (UTC + 3:30)
     now_ir = datetime.utcnow() + timedelta(hours=3, minutes=30)
     g_date = now_ir.strftime("%Y-%m-%d")
     j_date = jdatetime.date.fromgregorian(date=now_ir.date()).strftime("%Y/%m/%d")
@@ -583,17 +583,30 @@ async def check_join_cb(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.callback_query.message.reply_text(m["join_msg"])
 
 async def post_init(application: Application):
-    await application.bot.set_my_commands([
+    # منوی عمومی (بدون گزینه آمار)
+    public_commands = [
         BotCommand("start", "شروع / Start 🤍"),
         BotCommand("scores", "امتیازات / Scores 🍄⭐🎖️🐥"),
         BotCommand("feedback", "نظرات / Feedback 💬"),
         BotCommand("invite", "لینک دعوت / Invite 💌"),
         BotCommand("reports", "گزارشات / Reports 📊"),
-        BotCommand("stats", "آمار (ادمین) / Stats 📈"),
         BotCommand("help", "راهنما / Help 📖"),
         BotCommand("rules", "قوانین / Rules 🔒"),
         BotCommand("settings", "تنظیمات / Settings ⚙️"),
-    ])
+    ]
+    await application.bot.set_my_commands(public_commands)
+
+    # منوی اختصاصی فقط برای مالک ربات (همراه با گزینه آمار)
+    if ADMIN_ID:
+        admin_commands = public_commands + [
+            BotCommand("stats", "آمار ربات (مالک) 📈"),
+        ]
+        try:
+            await application.bot.set_my_commands(
+                admin_commands, scope=BotCommandScopeChat(chat_id=ADMIN_ID)
+            )
+        except Exception as e:
+            logging.warning(f"Admin commands error: {e}")
 
 # ================= شروع، زبان و دعوت =================
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -757,9 +770,9 @@ async def adm_ban_cb(update: Update, context: ContextTypes.DEFAULT_TYPE):
     conn.close()
     await update.callback_query.message.reply_text(f"🚫 `{target_uid}` banned.", parse_mode="Markdown")
 
-# ================= آمار ادمین =================
+# ================= آمار (فقط مخصوص مالک ربات) =================
 async def stats_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if ADMIN_ID and update.effective_user.id != ADMIN_ID:
+    if not ADMIN_ID or update.effective_user.id != ADMIN_ID:
         return
     conn = get_conn()
     c = conn.cursor()
@@ -1282,7 +1295,7 @@ async def prio_toggle(update: Update, context: ContextTypes.DEFAULT_TYPE):
     conn.close()
     await update.callback_query.edit_message_text(t(update.callback_query.from_user.id, "prio_done"))
 
-# ================= ژورنال (با سوالات ترجمه‌شده به ۴ زبان) =================
+# ================= ژورنال =================
 async def journal_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await check_force_join(update, context):
         return
