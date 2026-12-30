@@ -2,7 +2,9 @@ import io
 import json
 import logging
 import os
+import threading
 from datetime import datetime, timedelta
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from database import ensure_user, get_conn, init_db
 from telegram import (
     BotCommand,
@@ -570,7 +572,7 @@ async def settings_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [[
         InlineKeyboardButton("🗑 حذف کامل تمام داده‌های من", callback_data="wipe_all")
     ]]
-    await update.message.reply_text(
+  await update.message.reply_text(
         "⚙️ *تنظیمات*",
         parse_mode="Markdown",
         reply_markup=InlineKeyboardMarkup(keyboard),
@@ -598,7 +600,23 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("لغو شد.", reply_markup=main_menu_keyboard())
     return ConversationHandler.END
 
+# ================= وب‌سرور ساده برای Render =================
+class HealthCheckHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is running!")
+
+    def log_message(self, format, *args):
+        return
+
+def run_health_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
+    server.serve_forever()
+
 def main():
+    threading.Thread(target=run_health_server, daemon=True).start()
     init_db()
     app = Application.builder().token(TOKEN).post_init(post_init).build()
     app.add_handler(CommandHandler("start", start))
