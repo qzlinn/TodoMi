@@ -572,7 +572,7 @@ async def settings_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [[
         InlineKeyboardButton("🗑 حذف کامل تمام داده‌های من", callback_data="wipe_all")
     ]]
-  await update.message.reply_text(
+    await update.message.reply_text(
         "⚙️ *تنظیمات*",
         parse_mode="Markdown",
         reply_markup=InlineKeyboardMarkup(keyboard),
