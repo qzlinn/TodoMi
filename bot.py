@@ -25,7 +25,7 @@ from telegram.ext import (
 
 # ================= تنظیمات اولیه (از Environment Variables خوانده می‌شود) =================
 TOKEN = os.environ.get("TOKEN")
-BOT_USERNAME = os.environ.get("IDLO")
+BOT_USERNAME = os.environ.get("IDLU")
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
