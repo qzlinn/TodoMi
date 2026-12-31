@@ -545,23 +545,26 @@ def main_menu_keyboard(lang="fa"):
         resize_keyboard=True,
     )
 
-async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    action = update.effective_message.web_app_data.data
-    routes = {
-        "add_task": add_task_menu,
-        "today": today_plan_menu,
-        "prio": priority_menu,
-        "grat": gratitude_menu,
-        "learn": learning_menu,
-        "journ": journal_menu,
-        "chal": challenge_menu,
-        "rev": daily_review_menu,
-        "past": past_reviews_menu,
-        "support": support_menu,
-    }
-    handler = routes.get(action)
-    if handler:
-        await handler(update, context)
+async def handle_webapp_data(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+):
+  action = update.effective_message.web_app_data.data
+  routes = {
+      "add_task": add_task_menu,
+      "today": today_plan_menu,
+      "prio": priority_menu,
+      "grat": gratitude_menu,
+      "learn": learning_menu,
+      "journ": journal_menu,
+      "chal": challenge_menu,
+      "rev": daily_review_menu,
+      "past": past_reviews_menu,
+      "workout": workout_menu,
+      "support": support_menu,
+  }
+  handler = routes.get(action)
+  if handler:
+    await handler(update, context)
 
 async def check_force_join(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
