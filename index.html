@@ -1,67 +1,103 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TodoMi Menu</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Tahoma, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
     body {
       background-color: #111111;
-      padding: 16px;
+      color: #ffffff;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-height: 100vh;
+      justify-content: center;
     }
-    .row { display: flex; gap: 10px; width: 100%; }
-    button {
+    .row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+    .btn {
+      flex: 1;
       border: none;
-      border-radius: 18px;
+      border-radius: 14px;
       padding: 16px 10px;
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
-      flex: 1;
-      transition: transform 0.1s;
+      transition: transform 0.1s ease, opacity 0.1s ease;
     }
-    button:active { transform: scale(0.97); }
-    .blue   { background-color: #bae3ff; color: #111; }
-    .green  { background-color: #bce8c7; color: #111; }
-    .pink   { background-color: #ffd1dc; color: #111; }
-    .purple { background-color: #dfb8f2; color: #111; }
-    .dark   { background-color: #1c1c1c; color: #fff; border: 1px solid #444; }
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.9;
+    }
+    .blue   { background-color: #bae3ff; color: #111111; }
+    .green  { background-color: #bce8c7; color: #111111; }
+    .pink   { background-color: #ffd1dc; color: #111111; }
+    .purple { background-color: #dfb8f2; color: #111111; }
+    .yellow { background-color: #fff3b0; color: #111111; } /* زرد کره‌ای */
+    .dark   { background-color: #1c1c1c; color: #ffffff; border: 1px solid #2e2e2e; }
   </style>
 </head>
 <body>
+
+  <!-- ردیف ۱: آبی -->
   <div class="row">
-    <button class="blue" onclick="send('add_task')">➕ افزودن کار</button>
+    <button class="btn blue" onclick="send('add_task')">➕ افزودن کار</button>
   </div>
+
+  <!-- ردیف ۲: مشکی -->
   <div class="row">
-    <button class="dark" onclick="send('today')">📅 برنامهٔ امروز</button>
-    <button class="dark" onclick="send('prio')">⭐ اولویت‌های امروز</button>
+    <button class="btn dark" onclick="send('today')">📅 برنامه امروز</button>
+    <button class="btn dark" onclick="send('prio')">⭐ اولویت‌های امروز</button>
   </div>
+
+  <!-- ردیف ۳: سبز -->
   <div class="row">
-    <button class="green" onclick="send('grat')">🙏 شکرگزاری</button>
+    <button class="btn green" onclick="send('grat')">🙏 شکرگزاری</button>
   </div>
+
+  <!-- ردیف ۴: مشکی -->
   <div class="row">
-    <button class="dark" onclick="send('learn')">💡 چیزهایی که یاد گرفتم</button>
-    <button class="dark" onclick="send('journ')">📓 ژورنال</button>
+    <button class="btn dark" onclick="send('learn')">💡 چیزهایی که یاد گرفتم</button>
+    <button class="btn dark" onclick="send('journ')">📓 ژورنال</button>
   </div>
+
+  <!-- ردیف ۵: صورتی -->
   <div class="row">
-    <button class="pink" onclick="send('chal')">🌿 چالش ۷۵ روزه</button>
+    <button class="btn pink" onclick="send('chal')">🌿 چالش ۷۵ روزه</button>
   </div>
+
+  <!-- ردیف ۶: مشکی -->
   <div class="row">
-    <button class="dark" onclick="send('rev')">🕯 مرور روزانه</button>
-    <button class="dark" onclick="send('past')">📚 مرور روزهای قبل</button>
+    <button class="btn dark" onclick="send('rev')">🕯 مرور روزانه</button>
+    <button class="btn dark" onclick="send('past')">📚 مرور روزهای قبل</button>
   </div>
+
+  <!-- ردیف ۷: زرد کره‌ای (ورزش) -->
   <div class="row">
-    <button class="purple" onclick="send('support')">🎧 پشتیبانی</button>
+    <button class="btn yellow" onclick="send('workout')">🏃 ورزش</button>
+  </div>
+
+  <!-- ردیف ۸: بنفش (پشتیبانی) -->
+  <div class="row">
+    <button class="btn purple" onclick="send('support')">🎧 پشتیبانی</button>
   </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.expand();
+
     function send(action) {
       tg.sendData(action);
       tg.close();
