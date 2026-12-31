@@ -643,7 +643,27 @@ async def set_language_cb(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.callback_query.message.reply_text(MENUS[lang]["welcome"], reply_markup=main_menu_keyboard(lang))
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("📖 /start | /scores | /feedback | /invite | /reports | /settings")
+    text = (
+        "📖 *راهنمای بخش‌های ربات*\n\n"
+        "• *افزودن کار:* تا ۱۰ کاری را که می‌خواهی در طول روز انجام دهی، ثبت کن.\n\n"
+        "• *برنامه روزانه:* فهرست کارهایی را که برای هر روز در نظر گرفته‌ای، به تو نشان می‌دهد.\n\n"
+        "• *اولویت‌های مهم:* سه کار مهم روزت را مشخص کن تا در اولویت بالاتری از سایر کارها قرار بگیرند.\n\n"
+        "• *شکرگزاری:* هر روز بابت سه چیزی که برایت ارزشمند است، شکرگزاری کن.\n\n"
+        "• *چیزهایی که یاد گرفتم:* آموخته‌های روزانه‌ات را ثبت کن؛ حتی اگر کوچک باشند.\n\n"
+        "• *ژورنال:* از میان ۳۰۰ پرسش متفاوت، هر روز به یکی پاسخ بده و افکارت را بنویس.\n\n"
+        "• *چالش ۷۵روزه:* عادتی تازه را انتخاب کن و با انجام منظم آن در یک بازه زمانی مشخص، خودت را به چالش بکش.\n\n"
+        "• *مرور روزانه:* آموخته‌هایت را مرور کن تا بهتر در حافظه بلندمدتت بمانند.\n\n"
+        "• *مرور روزهای قبل:* گزارشی از مرورهای روزانه‌ات را ببین.\n\n"
+        "• *ورزش:* فعالیت ورزشی‌ات را در روزهایی که انجام می‌دهی ثبت کن.\n\n"
+        "• *پشتیبانی:* از طریق این بخش می‌توانی با ادمین ربات در ارتباط باشی. لطفاً هنگام ارسال پیام، این نکات را رعایت کن:\n"
+        "  ۱. با احترام پیام بده.\n"
+        "  ۲. از ارسال پیام‌های پیاپی و اسپم خودداری کن.\n"
+        "  ۳. از ارسال تبلیغات و لینک‌های مشکوک بپرهیز.\n"
+        "  ۴. در صورت رعایت‌نکردن این موارد، دسترسی‌ات مسدود خواهد شد.\n\n"
+        "• *تنظیمات:* از این بخش می‌توانی تمام داده‌هایی را که در ربات ثبت کرده‌ای، حذف کنی."
+    )
+    await update.message.reply_text(text, parse_mode="Markdown")
+    
 
 async def rules_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🔒 Your data is stored securely in PostgreSQL. You can delete all your data anytime from Settings.")
