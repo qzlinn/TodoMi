@@ -3,105 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TodoMi Menu</title>
+  <title>Menu</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Tahoma, -apple-system, BlinkMacSystemFont, sans-serif;
-    }
     body {
-      background-color: #111111;
-      color: #ffffff;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 100vh;
-      justify-content: center;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      background: var(--tg-theme-bg-color, #fdfbf7);
+      color: var(--tg-theme-text-color, #222);
     }
-    .row {
-      display: flex;
-      gap: 10px;
-      width: 100%;
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
     }
-    .btn {
-      flex: 1;
+    button {
       border: none;
-      border-radius: 14px;
-      padding: 16px 10px;
+      border-radius: 16px;
+      padding: 16px 12px;
       font-size: 15px;
-      font-weight: bold;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s ease, opacity 0.1s ease;
+      color: #2c2c2c;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      transition: transform 0.1s ease;
     }
-    .btn:active {
-      transform: scale(0.97);
-      opacity: 0.9;
-    }
-    .blue   { background-color: #bae3ff; color: #111111; }
-    .green  { background-color: #bce8c7; color: #111111; }
-    .pink   { background-color: #ffd1dc; color: #111111; }
-    .purple { background-color: #dfb8f2; color: #111111; }
-    .yellow { background-color: #fff3b0; color: #111111; } /* زرد کره‌ای */
-    .dark   { background-color: #1c1c1c; color: #ffffff; border: 1px solid #2e2e2e; }
+    button:active { transform: scale(0.96); }
+    .full { grid-column: span 2; }
+
+    /* رنگ‌های پاستلی دکمه‌ها */
+    .c-pink   { background: #ffd6e0; }
+    .c-blue   { background: #cfe8ff; }
+    .c-green  { background: #d6f5d6; }
+    .c-butter { background: #fff3b0; }
+    .c-lav    { background: #e6d6ff; }
+    .c-peach  { background: #ffe0cc; }
+    .c-mint   { background: #ccf2ee; }
+    .c-gray   { background: #e9ecef; }
   </style>
 </head>
 <body>
-
-  <!-- ردیف ۱: آبی -->
-  <div class="row">
-    <button class="btn blue" onclick="send('add_task')">➕ افزودن کار</button>
-  </div>
-
-  <!-- ردیف ۲: مشکی -->
-  <div class="row">
-    <button class="btn dark" onclick="send('today')">📅 برنامه امروز</button>
-    <button class="btn dark" onclick="send('prio')">⭐ اولویت‌های امروز</button>
-  </div>
-
-  <!-- ردیف ۳: سبز -->
-  <div class="row">
-    <button class="btn green" onclick="send('grat')">🙏 شکرگزاری</button>
-  </div>
-
-  <!-- ردیف ۴: مشکی -->
-  <div class="row">
-    <button class="btn dark" onclick="send('learn')">💡 چیزهایی که یاد گرفتم</button>
-    <button class="btn dark" onclick="send('journ')">📓 ژورنال</button>
-  </div>
-
-  <!-- ردیف ۵: صورتی -->
-  <div class="row">
-    <button class="btn pink" onclick="send('chal')">🌿 چالش ۷۵ روزه</button>
-  </div>
-
-  <!-- ردیف ۶: مشکی -->
-  <div class="row">
-    <button class="btn dark" onclick="send('rev')">🕯 مرور روزانه</button>
-    <button class="btn dark" onclick="send('past')">📚 مرور روزهای قبل</button>
-  </div>
-
-  <!-- ردیف ۷: زرد کره‌ای (ورزش) -->
-  <div class="row">
-    <button class="btn yellow" onclick="send('workout')">🏃 ورزش</button>
-  </div>
-
-  <!-- ردیف ۸: بنفش (پشتیبانی) -->
-  <div class="row">
-    <button class="btn purple" onclick="send('support')">🎧 پشتیبانی</button>
-  </div>
+  <div class="grid" id="menu"></div>
 
   <script>
     const tg = window.Telegram.WebApp;
+    tg.ready();
     tg.expand();
 
-    function send(action) {
-      tg.sendData(action);
-      tg.close();
+    const params = new URLSearchParams(window.location.search);
+    const lang = params.get("lang") || "fa";
+
+    if (lang === "fa") {
+      document.documentElement.dir = "rtl";
+      document.documentElement.lang = "fa";
+    } else {
+      document.documentElement.dir = "ltr";
+      document.documentElement.lang = lang;
     }
+
+    const LABELS = {
+      fa: {
+        add_task: "➕ افزودن کار",
+        today: "📅 برنامهٔ امروز",
+        prio: "⭐ اولویت‌های امروز",
+        grat: "🙏 شکرگزاری",
+        learn: "💡 چیزهایی که یاد گرفتم",
+        journ: "📓 ژورنال",
+        chal: "🌿 چالش ۷۵ روزه",
+        rev: "🕯 مرور روزانه",
+        past: "📚 مرور روزهای قبل",
+        workout: "🏃 ورزش",
+        support: "🎧 پشتیبانی"
+      },
+      en: {
+        add_task: "➕ Add Task",
+        today: "📅 Today's Plan",
+        prio: "⭐ Today's Priorities",
+        grat: "🙏 Gratitude",
+        learn: "💡 What I Learned",
+        journ: "📓 Journal",
+        chal: "🌿 75-Day Challenge",
+        rev: "🕯 Daily Review",
+        past: "📚 Past Reviews",
+        workout: "🏃 Workout",
+        support: "🎧 Support"
+      },
+      de: {
+        add_task: "➕ Aufgabe hinzufügen",
+        today: "📅 Heutiger Plan",
+        prio: "⭐ Prioritäten",
+        grat: "🙏 Dankbarkeit",
+        learn: "💡 Gelerntes",
+        journ: "📓 Tagebuch",
+        chal: "🌿 75-Tage-Challenge",
+        rev: "🕯 Täglicher Rückblick",
+        past: "📚 Frühere Rückblicke",
+        workout: "🏃 Sport",
+        support: "🎧 Support"
+      },
+      it: {
+        add_task: "➕ Aggiungi attività",
+        today: "📅 Piano di oggi",
+        prio: "⭐ Priorità",
+        grat: "🙏 Gratitudine",
+        learn: "💡 Cosa ho imparato",
+        journ: "📓 Diario",
+        chal: "🌿 Sfida 75 giorni",
+        rev: "🕯 Revisione giornaliera",
+        past: "📚 Revisioni passate",
+        workout: "🏃 Sport",
+        support: "🎧 Supporto"
+      }
+    };
+
+    const t = LABELS[lang] || LABELS.fa;
+
+    const ITEMS = [
+      { key: "add_task", cls: "c-pink" },
+      { key: "today",    cls: "c-blue" },
+      { key: "prio",     cls: "c-lav" },
+      { key: "grat",     cls: "c-peach" },
+      { key: "learn",    cls: "c-mint" },
+      { key: "journ",    cls: "c-blue" },
+      { key: "chal",     cls: "c-green" },
+      { key: "rev",      cls: "c-pink" },
+      { key: "past",     cls: "c-lav" },
+      { key: "workout",  cls: "c-butter" },
+      { key: "support",  cls: "c-gray full" }
+    ];
+
+    const container = document.getElementById("menu");
+    ITEMS.forEach(item => {
+      const btn = document.createElement("button");
+      btn.className = item.cls;
+      btn.textContent = t[item.key];
+      btn.onclick = () => {
+        tg.sendData(item.key);
+        tg.close();
+      };
+      container.appendChild(btn);
+    });
   </script>
 </body>
 </html>
