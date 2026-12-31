@@ -12,8 +12,10 @@ from telegram import (
     BotCommandScopeChat,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    KeyboardButton,
     ReplyKeyboardMarkup,
     Update,
+    WebAppInfo,
 )
 from telegram.ext import (
     Application,
@@ -27,10 +29,11 @@ from telegram.ext import (
 
 # ================= تنظیمات اولیه (از Environment Variables خوانده می‌شود) =================
 TOKEN = os.environ.get("TOKEN")
-BOT_USERNAME = os.environ.get("IDLU")
+BOT_USERNAME = os.environ.get("IDLO")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "0"))
 CHANNEL_USERNAME = "@IAyim"
 CHANNEL_LINK = "https://t.me/IAyim"
+WEBAPP_URL = "https://qzlinn.github.io/TodoMi/"
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -101,7 +104,7 @@ MENUS = {
         "workout": "🏃 ورزش",
         "support": "🎧 پشتیبانی",
         "settings": "⚙️ تنظیمات",
-        "welcome": "🤍 به فضای آرام و کلاسیکِ برنامه‌ریزی خودت خوش آمدی.\n\n☕️ از منوی پایین یکی از بخش‌ها را انتخاب کن:",
+        "welcome": "🤍 به فضای آرام و کلاسیکِ برنامه‌ریزی خودت خوش آمدی.\n\n☕️ از دکمه پایین منوی رنگی را باز کن:",
         "join_msg": "🤍 برای استفاده از امکانات ربات، لطفاً ابتدا در کانال Ayim🎀 عضو شوید و سپس روی «تأیید عضویت» بزنید:",
         "join_btn": "Ayim🎀",
         "check_btn": "✅ تأیید عضویت",
@@ -120,7 +123,7 @@ MENUS = {
         "workout": "🏃 Workout",
         "support": "🎧 Support",
         "settings": "⚙️ Settings",
-        "welcome": "🤍 Welcome to your calm and classic planning space.\n\n☕️ Choose a section from the menu below:",
+        "welcome": "🤍 Welcome to your calm and classic planning space.\n\n☕️ Tap the button below to open the menu:",
         "join_msg": "🤍 To use the bot, please join Ayim🎀 channel first, then click Verify:",
         "join_btn": "Ayim🎀",
         "check_btn": "✅ Verify Membership",
@@ -139,7 +142,7 @@ MENUS = {
         "workout": "🏃 Sport",
         "support": "🎧 Support",
         "settings": "⚙️ Einstellungen",
-        "welcome": "🤍 Willkommen in deinem ruhigen Planungsbereich.\n\n☕️ Wähle unten einen Bereich aus:",
+        "welcome": "🤍 Willkommen in deinem ruhigen Planungsbereich.\n\n☕️ Öffne unten das Menü:",
         "join_msg": "🤍 Bitte trete zuerst dem Kanal Ayim🎀 bei und klicke dann auf Bestätigen:",
         "join_btn": "Ayim🎀",
         "check_btn": "✅ Mitgliedschaft bestätigen",
@@ -158,7 +161,7 @@ MENUS = {
         "workout": "🏃 Sport",
         "support": "🎧 Supporto",
         "settings": "⚙️ Impostazioni",
-        "welcome": "🤍 Benvenuto nel tuo spazio di pianificazione.\n\n☕️ Scegli una sezione dal menu in basso:",
+        "welcome": "🤍 Benvenuto nel tuo spazio di pianificazione.\n\n☕️ Tocca il pulsante qui sotto per aprire il menu:",
         "join_msg": "🤍 Per usare il bot, unisciti prima al canale Ayim🎀 e poi clicca Verifica:",
         "join_btn": "Ayim🎀",
         "check_btn": "✅ Verifica iscrizione",
@@ -535,16 +538,30 @@ def ensure_extra_tables():
     conn.commit()
     conn.close()
 
+# دکمه باز کردن منوی رنگی (Telegram Mini App / WebApp)
 def main_menu_keyboard(lang="fa"):
-    m = MENUS.get(lang, MENUS["fa"])
-    return ReplyKeyboardMarkup([
-        [m["add_task"], m["today"]],
-        [m["prio"], m["grat"]],
-        [m["learn"], m["journ"]],
-        [m["chal"], m["rev"]],
-        [m["past"], m["workout"]],
-        [m["support"], m["settings"]],
-    ], resize_keyboard=True)
+    return ReplyKeyboardMarkup(
+        [[KeyboardButton("🎨 باز کردن منوی رنگی", web_app=WebAppInfo(url=WEBAPP_URL))]],
+        resize_keyboard=True,
+    )
+
+async def handle_webapp_data(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    action = update.effective_message.web_app_data.data
+    routes = {
+        "add_task": add_task_menu,
+        "today": today_plan_menu,
+        "prio": priority_menu,
+        "grat": gratitude_menu,
+        "learn": learning_menu,
+        "journ": journal_menu,
+        "chal": challenge_menu,
+        "rev": daily_review_menu,
+        "past": past_reviews_menu,
+        "support": support_menu,
+    }
+    handler = routes.get(action)
+    if handler:
+        await handler(update, context)
 
 async def check_force_join(update: Update, context: ContextTypes.DEFAULT_TYPE):
     uid = update.effective_user.id
@@ -663,7 +680,6 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "• *تنظیمات:* از این بخش می‌توانی تمام داده‌هایی را که در ربات ثبت کرده‌ای، حذف کنی."
     )
     await update.message.reply_text(text, parse_mode="Markdown")
-    
 
 async def rules_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🔒 Your data is stored securely in PostgreSQL. You can delete all your data anytime from Settings.")
@@ -1514,7 +1530,7 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(t(uid, "canceled"), reply_markup=main_menu_keyboard(get_user_lang(uid)))
     return ConversationHandler.END
 
-# ================= روتر دکمه‌های منو =================
+# ================= روتر دکمه‌های منو (پشتیبان) =================
 async def handle_menu_buttons(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not await check_force_join(update, context):
         return
@@ -1650,6 +1666,8 @@ def main():
     app.add_handler(CallbackQueryHandler(chal_day_cb, pattern="^chal_day_"))
     app.add_handler(CallbackQueryHandler(wipe_all_cb, pattern="^wipe_all$"))
 
+    # هندلر دریافت اطلاعات از منوی رنگی (WebApp)
+    app.add_handler(MessageHandler(filters.StatusUpdate.WEB_APP_DATA, handle_webapp_data))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_menu_buttons))
 
     app.run_polling()
