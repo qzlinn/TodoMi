@@ -713,13 +713,18 @@ def ensure_extra_tables():
   conn.close()
 
 # دکمه باز کردن منوی رنگی (Telegram Mini App / WebApp)
+WEBAPP_BTN = {
+    "fa": "🎨 باز کردن منوی رنگی",
+    "en": "🎨 Open Menu",
+    "de": "🎨 Menü öffnen",
+    "it": "🎨 Apri Menu",
+}
+
 def main_menu_keyboard(lang="fa"):
+  url = f"{WEBAPP_URL}?lang={lang}"
+  btn_text = WEBAPP_BTN.get(lang, WEBAPP_BTN["fa"])
   return ReplyKeyboardMarkup(
-      [[
-          KeyboardButton(
-              "🎨 باز کردن منوی رنگی", web_app=WebAppInfo(url=WEBAPP_URL)
-          )
-      ]],
+      [[KeyboardButton(btn_text, web_app=WebAppInfo(url=url))]],
       resize_keyboard=True,
   )
 
