@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TodoMi Menu</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      background-color: #111111;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .row { display: flex; gap: 10px; width: 100%; }
+    button {
+      border: none;
+      border-radius: 18px;
+      padding: 16px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      flex: 1;
+      transition: transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    .blue   { background-color: #bae3ff; color: #111; }
+    .green  { background-color: #bce8c7; color: #111; }
+    .pink   { background-color: #ffd1dc; color: #111; }
+    .purple { background-color: #dfb8f2; color: #111; }
+    .dark   { background-color: #1c1c1c; color: #fff; border: 1px solid #444; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <button class="blue" onclick="send('add_task')">➕ افزودن کار</button>
+  </div>
+  <div class="row">
+    <button class="dark" onclick="send('today')">📅 برنامهٔ امروز</button>
+    <button class="dark" onclick="send('prio')">⭐ اولویت‌های امروز</button>
+  </div>
+  <div class="row">
+    <button class="green" onclick="send('grat')">🙏 شکرگزاری</button>
+  </div>
+  <div class="row">
+    <button class="dark" onclick="send('learn')">💡 چیزهایی که یاد گرفتم</button>
+    <button class="dark" onclick="send('journ')">📓 ژورنال</button>
+  </div>
+  <div class="row">
+    <button class="pink" onclick="send('chal')">🌿 چالش ۷۵ روزه</button>
+  </div>
+  <div class="row">
+    <button class="dark" onclick="send('rev')">🕯 مرور روزانه</button>
+    <button class="dark" onclick="send('past')">📚 مرور روزهای قبل</button>
+  </div>
+  <div class="row">
+    <button class="purple" onclick="send('support')">🎧 پشتیبانی</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    function send(action) {
+      tg.sendData(action);
+      tg.close();
+    }
+  </script>
+</body>
+</html>
