@@ -30,7 +30,7 @@ from telegram.ext import (
 
 # ================= تنظیمات اولیه (از Environment Variables خوانده می‌شود) =================
 TOKEN = os.environ.get("TOKEN")
-BOT_USERNAME = os.environ.get("IDLO") or os.environ.get("BOT_USERNAME")
+BOT_USERNAME = os.environ.get("IDLU") or os.environ.get("BOT_USERNAME")
 ADMIN_ID = int(os.environ.get("ADMIN_ID", "0"))
 CHANNEL_USERNAME = "@IAyim"
 CHANNEL_LINK = "https://t.me/IAyim"
