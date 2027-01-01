@@ -2509,28 +2509,28 @@ def main():
       MessageHandler(filters.StatusUpdate.WEB_APP_DATA, handle_webapp_data)
   )
   app.add_handler(
-        MessageHandler(filters.TEXT & ~filters.COMMAND, handle_menu_buttons)
-    )
+      MessageHandler(filters.TEXT & ~filters.COMMAND, handle_menu_buttons)
+  )
 
-    # اجرای وب‌سرور برای زنده نگه داشتن ربات در Render
-    threading.Thread(target=start_health_server, daemon=True).start()
+  # اجرای وب‌سرور برای زنده نگه داشتن ربات در Render
+  threading.Thread(target=start_health_server, daemon=True).start()
 
-    app.run_polling()
+  app.run_polling()
 
 class HealthHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Bot is alive!")
+  def do_GET(self):
+    self.send_response(200)
+    self.end_headers()
+    self.wfile.write(b"Bot is alive!")
 
-    # جلوگیری از شلوغ شدن لاگ‌ها با پینگ‌های UptimeRobot
-    def log_message(self, format, *args):
-        return
+  # جلوگیری از شلوغ شدن لاگ‌ها با پینگ‌های UptimeRobot
+  def log_message(self, format, *args):
+    return
 
 def start_health_server():
-    port = int(os.environ.get("PORT", 8080))
-    server = HTTPServer(("0.0.0.0", port), HealthHandler)
-    server.serve_forever()
+  port = int(os.environ.get("PORT", 8080))
+  server = HTTPServer(("0.0.0.0", port), HealthHandler)
+  server.serve_forever()
 
 if __name__ == "__main__":
-    main()
+  main()
